@@ -93,6 +93,58 @@ $\rightarrow$ `git commit -amend -m` pour changer le dernier commit
 - `git push origin --tags` : envoyer tous les tags
 - `git push origin <nom_tag>` : envoyer un tag spécifique
 
+> 19/11/2025
+### Corriger des erreurs
+$\rightarrow$ Il est recommandé d'utiliser régulièrement `git fetch` pour récupérer des métadonnées du dépôt 
+$\Rightarrow$ n'échoue pas au niveau du git
+
+| Commande | Explication | 
+| --- | --- | 
+| `git reset`| faire marche arrière dans les commits <br> $\rightarrow$ **annulé** un ou plusieurs commit non poussés| 
+| `git revert` | |
+| `git restore` | |
+| `git stash` | Met de côté des modifications pour les ressortir plus tard |
+| `git checkout` | se "téléporter" à un état |
+| `HEAD`| le commit sur lequel nous sommes en train de travailler | 
+| `tag` | le commit sur lequel est placé l'étiquette |
+| `~N` | l'ascendance directe du commit (linéaire, par défault N=1 représente le commit parent)
+| `^N` | le n-ième parent du commit (non linéaire, par défault N=1 est le commit parent)
+
+#### Commande `reset`
+
+<div style="background-color:#f39c12; padding:3px; color:white; font-weight:bold;"> 
+    <span>Attention : </span>
+</div>
+<div style="background-color:#fdf2e9; padding:5px;"><span style="font-family:Monospace">git reset </span>fonctionne sur des commits entiers, pas sur des fichiers spécifiques.
+</div>
+<br>
+
+| Commandes | Explication | Commentaire |
+| --- | --- | --- |
+| `git reset` | Reviens à la version `HEAD` du dépôt <br> **Annule tous les *add* mais pas les *commit*** | Peut utiliser une réf au *commit* où l'on souhaite revenir |
+| `git reset HEAD~` | Reviens à la dernière version du dépôt et **annule** la mise-en-place (*staging*) | $$//$$ |
+| `git reset --soft HEAD~` | Reviens à la dernière version du dépôt mais **n'annule** pas la mise-en-place (*staging*) | $$//$$ |
+| `git reset <commit>` | Reviens à un commit spécifique | `<commit>` est : <ul><li>l'identifiant SHA du commit (longue chaîne de lettre et de nombre)</li><li>un tag</li><li>etc.</li></ul> Les options `soft` et `hard` s'appliquent aussi | 
+
+#### Commande `checkout`
+
+| Commandes | Explications | Commentaire |
+| --- | --- | --- |
+| `git checkout` | Monte les fichiers modifiés | Quand donne rien (fichier ou commit), la commande ne fait rien | 
+| `git checkout <commit>` | Navigue dans l'état du commit donné <br> Si pas de commit précisé, va à `HEAD` | `commit` comme : <ul><li>identifiant du commit</li><li>tag</li><li>une branche (main...)</li></ul> | 
+| `git checkout <fichier>` | Annule les modifications non commit d'un fichier. Ramène le fichier à l'état du dernier commit (HEAD) | Ne marche que si le fichier n'est pas *add* | 
+| `git checkout <commit> - [fichier...]` | Extrait un/pls fichier depuis un commit donné, sans changer le reste | Restaure **un fichier** à sa version de l'ancien commit |
+
+#### Commande `stash`
+
+| Commandes | Explications | Commentaire |
+| --- | --- | --- |
+| `git stash push [-m <message> ]` | Va mettre de côté les modifications dans un index | `-m <message>` permet d'associer un message à la "mise de côté" <br> Chaque appel à *git stash push* crée une nouvelle entrée |
+| `git stash list` | Permet de voir la liste des paquets de modifications mis de côtés | |
+| `git stash show [-p] <stash>` | Permet de voir le contenu d'un *stash* | <ul><li>`-p` permet d'afficher un diff avec le stash</li><li>`<stash>` est un identifiant de stash (son indice)|
+| `git stash apply <stash>` | Permettent d'appliquer les changements contenus dans un *stash* | similaire à `pop` |
+| `git stash pop <stash>` | Applique les changements en supprimant le *stash* après application | `git stash pop` $\Leftrightarrow$ `git stash apply` + `git stash drop` |
+| `git stash drop <stash>` | Supprime manuellement un *stash* | |
 
 ## Commandes bash 
 > 08/10/2025
@@ -618,3 +670,42 @@ Cependant l'implantation pour notre feuille CSS, il y a besoin de <code>\</code>
 | `class="block"` | Crée un block (paragraphe) |
 |  `class="is-dark` | La couleur du fond devient noir et la police blanche |
 | `class="table` <br> `is-hoverable` <br> `is-striped"` | Un tableau mieux formaté <br> La ligne sous la sourie est grisée <br> Tous les deux lignes, la ligne est grisée |
+
+## Devoir git 2 : gérer le travail à plusieurs
+> 24/11/2025
+### Créer un conflit
+
+1. Ajout de contenu dans un répertoire propre
+2. Pousser le contenu sur le serveur en ligne
+3. Changer le contenu dans le git en ligne
+4. Modifier le contenu du git local sans récupérer les modifications
+5. Pousser les modifications $\LeftRightarrow$ message d'erreur : il existe déjà des modifications qui sont absent dans le local
+```powershell
+! [rejected]        main -> main (fetch first)
+error: failed to push some refs to 'https://github.com/Yinxingyeling/git-along.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+```
+
+### Débloquer la situation
+1. Annuler les mises en place (`reset`): vérifier de combien de commit en avance par rapport au dépôt en ligne
+    - `git fetch` : récupérer lse métadonnées
+    - `git status` : vérifier le nombre de commit d'écart
+    - `git reset HEAD~1` : enlève les modifications aux derniers commit (autre nombre si besoin de plus)
+2. mettre les modifications de côté (`stash`)
+    - `git diff` : voir les modifications réelles
+    - `git stash` : range toutes les modifications 'sous le tapis'
+3. resynchroniser le dépôt (autre nombre si plus d'un commit de diff)
+    - `git status` : vérifier la propreté du dépôt
+    - `git stash list` : voir la liste des modifications
+    - `git stash show -p {indice_stash}` : voir le diff du dernier élément du stash *indice_stash = 0*
+    - `git pull`
+4. réappliquer les changements
+    - `git stash show -p 0`
+    - `git stash pop`
+    - `git add .`
+    - `git commit -m {message}`
+    - `git push`
