@@ -709,3 +709,51 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
     - `git add .`
     - `git commit -m {message}`
     - `git push`
+
+## Environnement virtuel
+> 26/11/2025
+
+Utiliser `uv` pour créer un environnement
+```powershell
+pip install uv
+uv venv $HOME\venvs\plurital
+```
+- On crée un dossier `venvs` pour ranger tous les environnements
+- `plurital` est l'environnement
+
+Dans `bash` ouvrir l'environnment : 
+```bash
+source $HOME/venvs/plurital/bin/activate
+```
+Dans `cmd` ouvrir l'environnement : 
+```powershell
+C:\Users\Ling\venvs\plurital\Scripts\activate
+```
+
+Dans l'environnement, l'installation des librairies python s'installe :
+```bash
+uv pip install wordcloud
+wordcloud_cli --help # Ouvrir la documentation de wordcloud
+```
+Les paquets Python sont stockés sur *Python Package Index* (<a href="https://pypi.org">PypI</a>)
+
+Pour installer plusieurs paquets :
+```powershell
+uv pip install -r requirements.txt
+```
+
+### Utilisation de `wordcloud` :
+```powershell
+wordcloud_cli --text {TXTFILE} --imagefile {OUTFILE} --stopwords {STOPTXTFILE}
+```
+- `TXTFILE` : le fichier txt à traiter $\rightarrow$ `pg16066.txt`
+- `OUTFILE` : le fichier de sortie (donner un nom et le format d'image) $\rightarrow$ `pg16066.png`
+- `STOPTXTFILE` : donner le fichier txt pour les mots que l'on ne veut pas qu'ils apparaîssent dans l'image (`OUTFILE`)
+
+Pour ouvrir le fichier `pg16066.png` dans **cmd** 
+```powershell
+start pg16066.png
+```
+D'autres commandes :
+- `--background {color}` : 
+- `
